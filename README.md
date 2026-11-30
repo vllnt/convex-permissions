@@ -22,7 +22,7 @@ Read [docs/API.md](./docs/API.md) for signatures and [Errors and fixes](#errors-
 npm install @vllnt/convex-permissions
 ```
 
-These docs describe version 0.2.0. If `npm view @vllnt/convex-permissions version` prints an older version, install `@vllnt/convex-permissions@canary` or read the README inside your installed package.
+These docs describe version 0.2.1. If `npm view @vllnt/convex-permissions version` prints an older version, install `@vllnt/convex-permissions@canary` or read the README inside your installed package.
 Peer dependency: `convex@^1.45.0`.
 
 ## Quick start
