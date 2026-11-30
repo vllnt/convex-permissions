@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format is based on
   1.45 and 1.46 reject it as an unknown option).
 - `ROADMAP.md` described the pre-release design phase; it now shows the shipped 0.1.0 and 0.2.0
   work and lists unbuilt ideas under Later.
+- Privacy check: same result on macOS as on Linux (unsupported pattern forms are
+  refused instead of silently missing); scripts run on macOS bash 3.2; CI fails
+  red on an invalid private-pattern secret line.
 
 ## [0.2.0] - 2026-11-28
 
