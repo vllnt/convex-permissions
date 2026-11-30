@@ -1,6 +1,6 @@
 {
   "name": "@vllnt/convex-permissions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Role-based access control (RBAC) component for Convex: runtime-editable roles, wildcard grants, scoped multi-tenant checks, and a typed TypeScript client.",
   "license": "MIT",
   "type": "module",

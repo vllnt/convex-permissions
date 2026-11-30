@@ -4,7 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.1] - 2026-11-30
+
+### Changed
+
+- Internal: `ROADMAP.md` described the pre-release design phase; it now shows the shipped 0.1.0 and
+  0.2.0 work and lists unbuilt ideas under Later. Privacy check: same result on macOS as on Linux
+  (unsupported pattern forms are refused instead of silently missing); scripts run on macOS bash
+  3.2; CI fails red on an invalid private-pattern secret line. No effect on the published code.
 
 ### Fixed
 
@@ -14,12 +21,9 @@ All notable changes to this project are documented here. The format is based on
   `npx convex deploy` after upgrading to confirm the index deletion: it asks in a terminal and
   fails in CI unless you pass `--allow-deleting-large-indexes`, which every Convex version this
   package supports accepts (Convex 1.47 and later also take `--skip-large-indexes-check`; Convex
-  1.45 and 1.46 reject it as an unknown option).
-- `ROADMAP.md` described the pre-release design phase; it now shows the shipped 0.1.0 and 0.2.0
-  work and lists unbuilt ideas under Later.
-- Privacy check: same result on macOS as on Linux (unsupported pattern forms are
-  refused instead of silently missing); scripts run on macOS bash 3.2; CI fails
-  red on an invalid private-pattern secret line.
+  1.45 and 1.46 reject it as an unknown option). Rolling back to 0.2.0 builds the index again and
+  loses no data; the deploy waits for the index to build, and with Convex 1.47 or later and 100,000
+  or more rows it asks to confirm and fails in CI unless you pass `--skip-large-indexes-check`.
 
 ## [0.2.0] - 2026-11-28
 
