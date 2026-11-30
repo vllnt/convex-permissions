@@ -21,8 +21,9 @@ All notable changes to this project are documented here. The format is based on
   `npx convex deploy` after upgrading to confirm the index deletion: it asks in a terminal and
   fails in CI unless you pass `--allow-deleting-large-indexes`, which every Convex version this
   package supports accepts (Convex 1.47 and later also take `--skip-large-indexes-check`; Convex
-  1.45 and 1.46 reject it as an unknown option). Rolling back to 0.2.0 builds the index again;
-  no data is lost.
+  1.45 and 1.46 reject it as an unknown option). Rolling back to 0.2.0 builds the index again and
+  loses no data; the deploy waits for the index to build, and with Convex 1.47 or later and 100,000
+  or more rows it asks to confirm and fails in CI unless you pass `--skip-large-indexes-check`.
 
 ## [0.2.0] - 2026-11-28
 
