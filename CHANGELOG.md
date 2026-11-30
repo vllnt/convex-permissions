@@ -9,7 +9,10 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 
 - The `assignments` table drops its unused `by_role` index. No query or mutation read it, so
-  every `assign` and `revoke` paid an extra index write for nothing. No API change.
+  every `assign` and `revoke` paid an extra index write for nothing. No API change and no data
+  change. If your `assignments` table has 100,000 or more rows, the Convex CLI stops the first
+  `npx convex deploy` after upgrading to confirm the index deletion: it asks in a terminal and
+  fails in CI unless you pass `--skip-large-indexes-check`.
 - `ROADMAP.md` described the pre-release design phase; it now shows the shipped 0.1.0 and 0.2.0
   work and lists unbuilt ideas under Later.
 
