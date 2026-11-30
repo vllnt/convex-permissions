@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The `assignments` table drops its unused `by_role` index. No query or mutation read it, so
+  every `assign` and `revoke` paid an extra index write for nothing. No API change.
+- `ROADMAP.md` described the pre-release design phase; it now shows the shipped 0.1.0 and 0.2.0
+  work and lists unbuilt ideas under Later.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
