@@ -24,6 +24,5 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_subject_scope", ["subjectRef", "scopeRef"])
-    .index("by_role", ["role"])
     .index("by_subject_role_scope", ["subjectRef", "role", "scopeRef"]),
 });

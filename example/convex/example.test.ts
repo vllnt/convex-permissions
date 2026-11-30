@@ -3,6 +3,9 @@ import { describe, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import { register } from "../../src/test";
+import schemaSource from "../../src/component/schema.ts?raw";
+import queriesSource from "../../src/component/queries.ts?raw";
+import mutationsSource from "../../src/component/mutations.ts?raw";
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -328,4 +331,10 @@ describe("cost", () => {
     }
   });
 
+  test("every schema index is read by a query or mutation (no unused index writes)", () => {
+    const indexes = [...schemaSource.matchAll(/\.index\("([^"]+)"/gu)].map((m) => m[1]);
+    expect(indexes.length).toBeGreaterThan(0);
+    const code = queriesSource + mutationsSource;
+    expect(indexes.filter((name) => !code.includes(`"${String(name)}"`))).toEqual([]);
+  });
 });
