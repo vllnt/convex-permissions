@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format is based on
   0.2.0 work and lists unbuilt ideas under Later. Privacy check: same result on macOS as on Linux
   (unsupported pattern forms are refused instead of silently missing); scripts run on macOS bash
   3.2; CI fails red on an invalid private-pattern secret line. No effect on the published code.
+- Internal: the Email Guard workflow runs with a read-only `GITHUB_TOKEN` (`contents: read`).
+  No effect on the published code.
 
 ### Fixed
 
