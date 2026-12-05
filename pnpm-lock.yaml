@@ -9,6 +9,7 @@ overrides:
   handlebars@<4.7.10: 4.7.10
   deepmerge-ts@<8.0.0: 8.0.2
   cross-spawn@<7.1.0: ^7.1.0
+  ws@>=8.0.0 <8.23.0: ^8.23.0
 
 importers:
 
@@ -2345,8 +2346,8 @@ packages:
     engines: {node: '>=6', npm: '>=5'}
     hasBin: true
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -3304,7 +3305,7 @@ snapshots:
     dependencies:
       esbuild: 0.27.0
       prettier: 3.10.1
-      ws: 8.21.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -4806,7 +4807,7 @@ snapshots:
       too-wordy: 0.3.6
       weasel-words: 0.1.1
 
-  ws@8.21.0: {}
+  ws@8.23.1: {}
 
   yallist@3.1.1: {}
 

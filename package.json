@@ -116,7 +116,8 @@
       "minimatch@>=7.0.0 <11.0.1": "11.0.9",
       "handlebars@<4.7.10": "4.7.10",
       "deepmerge-ts@<8.0.0": "8.0.2",
-      "cross-spawn@<7.1.0": "^7.1.0"
+      "cross-spawn@<7.1.0": "^7.1.0",
+      "ws@>=8.0.0 <8.23.0": "^8.23.0"
     },
     "ignoredBuiltDependencies": [
       "esbuild"
