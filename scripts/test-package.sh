@@ -11,7 +11,7 @@
 # block of README.md and docs/API.md and type-checks each one as a host-app file
 # against the tarball, next to stubs this script writes that mirror Convex codegen
 # (_generated/api, _generated/server, schema). Blocks that restate a package type get
-# a type-equality assertion against the real export (scripts/extract-doc-examples.mjs).
+# a type-equality assertion against the real export (scripts/extract-document-examples.mjs).
 #
 # Exit codes: 0 pass, non-zero on any pack, install, import, or type-check failure.
 
@@ -182,7 +182,7 @@ export type QueryCtx = GenericQueryCtx<DataModel>;
 export type MutationCtx = GenericMutationCtx<DataModel>;
 export type ActionCtx = GenericActionCtx<DataModel>;
 EOF
-node "$ROOT/scripts/extract-doc-examples.mjs" examples "$ROOT/README.md" "$ROOT/docs/API.md"
+node "$ROOT/scripts/extract-document-examples.mjs" examples "$ROOT/README.md" "$ROOT/docs/API.md"
 
 pnpm exec tsc -p tsconfig.json
 echo "OK    consumer and docs examples type-check"

@@ -28,7 +28,7 @@ These docs ship in `node_modules/@vllnt/convex-permissions/` and match the insta
 
 ## Examples
 
-- [Example host functions](https://github.com/vllnt/convex-permissions/blob/main/example/convex/example.ts): Host-app wrappers for every client method (repository only)
+- [Example host functions](https://github.com/vllnt/convex-permissions/tree/main/example/convex): Host-app wrappers for every client method (repository only)
 - [Example tests](https://github.com/vllnt/convex-permissions/blob/main/example/convex/example.test.ts): End-to-end tests with `convex-test` (repository only)
 
 ## Optional
