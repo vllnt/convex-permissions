@@ -1,7 +1,9 @@
 import { v } from "convex/values";
-import { query, type QueryCtx } from "./_generated/server.js";
-import { roleDoc } from "./validators.js";
+
 import { anyGrantMatches } from "../shared.js";
+
+import { query, type QueryCtx } from "./_generated/server.js";
+import { roleDocument } from "./validators.js";
 
 /** Role names assigned to a subject that apply in the given scope. */
 async function applicableRoleNames(
@@ -12,6 +14,7 @@ async function applicableRoleNames(
   const globalAssignments = await ctx.db
     .query("assignments")
     .withIndex("by_subject_scope", (q) =>
+      // eslint-disable-next-line unicorn/no-useless-undefined -- the index range needs an explicit undefined to match only global assignments; omitting it fails typecheck
       q.eq("subjectRef", subjectRef).eq("scopeRef", undefined),
     )
     .collect();
@@ -59,47 +62,59 @@ async function grantsForRoleNames(
 /** Is the subject authorized to perform the action (in the optional scope)? */
 export const check = query({
   args: {
-    subjectRef: v.string(),
     action: v.string(),
     scopeRef: v.optional(v.string()),
+    subjectRef: v.string(),
   },
-  returns: v.boolean(),
   handler: async (ctx, args) => {
-    const roleNames = await applicableRoleNames(ctx, args.subjectRef, args.scopeRef);
+    const roleNames = await applicableRoleNames(
+      ctx,
+      args.subjectRef,
+      args.scopeRef,
+    );
     if (roleNames.size === 0) {
       return false; // default-deny
     }
     const grants = await grantsForRoleNames(ctx, roleNames);
     return anyGrantMatches(grants, args.action);
   },
+  returns: v.boolean(),
 });
 
 /** Role names a subject holds in the optional scope (sorted). */
 export const rolesFor = query({
-  args: { subjectRef: v.string(), scopeRef: v.optional(v.string()) },
-  returns: v.array(v.string()),
+  args: { scopeRef: v.optional(v.string()), subjectRef: v.string() },
   handler: async (ctx, args) => {
-    const names = await applicableRoleNames(ctx, args.subjectRef, args.scopeRef);
+    const names = await applicableRoleNames(
+      ctx,
+      args.subjectRef,
+      args.scopeRef,
+    );
     return [...names].sort();
   },
+  returns: v.array(v.string()),
 });
 
 /** Distinct grants a subject has in the optional scope (sorted). */
 export const permissionsFor = query({
-  args: { subjectRef: v.string(), scopeRef: v.optional(v.string()) },
-  returns: v.array(v.string()),
+  args: { scopeRef: v.optional(v.string()), subjectRef: v.string() },
   handler: async (ctx, args) => {
-    const names = await applicableRoleNames(ctx, args.subjectRef, args.scopeRef);
+    const names = await applicableRoleNames(
+      ctx,
+      args.subjectRef,
+      args.scopeRef,
+    );
     const grants = await grantsForRoleNames(ctx, names);
     return [...new Set(grants)].sort();
   },
+  returns: v.array(v.string()),
 });
 
 /** All role definitions. */
 export const listRoles = query({
   args: {},
-  returns: v.array(roleDoc),
   handler: async (ctx) => {
     return await ctx.db.query("roles").collect();
   },
+  returns: v.array(roleDocument),
 });

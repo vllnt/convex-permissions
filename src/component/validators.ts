@@ -1,11 +1,11 @@
 import { v } from "convex/values";
 
 /** Public shape of a stored role definition, returned by the `listRoles` query. */
-export const roleDoc = v.object({
-  _id: v.id("roles"),
+export const roleDocument = v.object({
   _creationTime: v.number(),
-  name: v.string(),
-  grants: v.array(v.string()),
+  _id: v.id("roles"),
   description: v.optional(v.string()),
+  grants: v.array(v.string()),
+  name: v.string(),
   updatedAt: v.number(),
 });

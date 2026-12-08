@@ -2,7 +2,12 @@
 // `exactOptionalPropertyTypes` on (tsconfig.exact.json) and off (tsconfig.loose.json).
 // A `string | undefined` variable must be accepted as `scopeRef` and `description`.
 import type { GenericDataModel, GenericMutationCtx } from "convex/server";
-import { Permissions, type PermissionDenied, type PermissionsComponent } from "../../src/client";
+
+import {
+  type PermissionDenied,
+  Permissions,
+  type PermissionsComponent,
+} from "../../src/client";
 import type { ComponentApi } from "../../src/component/_generated/component";
 
 declare const mounted: ComponentApi;
@@ -14,35 +19,54 @@ declare const description: string | undefined;
 const component: PermissionsComponent = mounted;
 const permissions = new Permissions<"editor", "doc.edit">(component);
 
-export async function passesMaybeUndefined(): Promise<void> {
+export async function writesAcceptMaybeUndefined(): Promise<
+  readonly [null, boolean, boolean]
+> {
   const defined: null = await permissions.defineRole(ctx, {
-    name: "editor",
-    grants: ["doc.edit"],
     description,
+    grants: ["doc.edit"],
+    name: "editor",
   });
   const created: boolean = await permissions.assign(ctx, {
-    subjectRef: "u1",
     role: "editor",
     scopeRef,
+    subjectRef: "u1",
   });
   const removed: boolean = await permissions.revoke(ctx, {
-    subjectRef: "u1",
     role: "editor",
     scopeRef,
-  });
-  const allowed: boolean = await permissions.check(ctx, {
     subjectRef: "u1",
-    action: "doc.edit",
-    scopeRef,
   });
-  await permissions.require(ctx, { subjectRef: "u1", action: "doc.edit", scopeRef });
-  const roles: string[] = await permissions.rolesFor(ctx, { subjectRef: "u1", scopeRef });
-  const grants: string[] = await permissions.permissionsFor(ctx, { subjectRef: "u1", scopeRef });
-  const denied: PermissionDenied = {
-    code: "FORBIDDEN",
-    subjectRef: "u1",
-    action: "doc.edit",
-    scopeRef,
-  };
-  void [defined, created, removed, allowed, roles, grants, denied];
+  return [defined, created, removed];
 }
+
+export async function readsAcceptMaybeUndefined(): Promise<
+  readonly [boolean, string[], string[]]
+> {
+  const allowed: boolean = await permissions.check(ctx, {
+    action: "doc.edit",
+    scopeRef,
+    subjectRef: "u1",
+  });
+  await permissions.require(ctx, {
+    action: "doc.edit",
+    scopeRef,
+    subjectRef: "u1",
+  });
+  const roles: string[] = await permissions.rolesFor(ctx, {
+    scopeRef,
+    subjectRef: "u1",
+  });
+  const grants: string[] = await permissions.permissionsFor(ctx, {
+    scopeRef,
+    subjectRef: "u1",
+  });
+  return [allowed, roles, grants];
+}
+
+export const denied: PermissionDenied = {
+  action: "doc.edit",
+  code: "FORBIDDEN",
+  scopeRef,
+  subjectRef: "u1",
+};

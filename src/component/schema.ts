@@ -7,22 +7,22 @@ import { v } from "convex/values";
  * host's domain or reaches into host / sibling tables.
  */
 export default defineSchema({
-  // Runtime-editable role definitions: a role name → the grants it confers.
-  roles: defineTable({
-    name: v.string(),
-    grants: v.array(v.string()),
-    description: v.optional(v.string()),
-    updatedAt: v.number(),
-  }).index("by_name", ["name"]),
-
   // Who holds which role, optionally within an opaque scope (multi-tenant).
   // A row with no scopeRef is global (applies in every scope).
   assignments: defineTable({
-    subjectRef: v.string(),
+    createdAt: v.number(),
     role: v.string(),
     scopeRef: v.optional(v.string()),
-    createdAt: v.number(),
+    subjectRef: v.string(),
   })
     .index("by_subject_scope", ["subjectRef", "scopeRef"])
     .index("by_subject_role_scope", ["subjectRef", "role", "scopeRef"]),
+
+  // Runtime-editable role definitions: a role name → the grants it confers.
+  roles: defineTable({
+    description: v.optional(v.string()),
+    grants: v.array(v.string()),
+    name: v.string(),
+    updatedAt: v.number(),
+  }).index("by_name", ["name"]),
 });

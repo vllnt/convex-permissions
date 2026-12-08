@@ -5,14 +5,18 @@
  * @see https://oss.vllnt.com/packages/convex-permissions
  * @packageDocumentation
  */
+// eslint-disable-next-line simple-import-sort/imports -- the package TSDoc sits on this import, which the .d.ts drops; sorting would copy it into the published .d.ts
 import { ConvexError } from "convex/values";
 import type {
   FunctionArgs,
   FunctionReference,
   FunctionReturnType,
 } from "convex/server";
+
+// eslint-disable-next-line unicorn/prevent-abbreviations -- published name; renaming it would break importers, so it waits for the next major
 import type { RoleDoc } from "./types.js";
 
+// eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
 /**
  * The component's function references, as exposed on the host via
  * `components.permissions`. Hand-written so the client typechecks without the
@@ -20,25 +24,31 @@ import type { RoleDoc } from "./types.js";
  * args also accept `undefined` (for `exactOptionalPropertyTypes`): Convex drops
  * object fields whose value is `undefined`, so it is the same as omitting them.
  */
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
 export interface PermissionsComponent {
   mutations: {
-    defineRole: FunctionReference<
-      "mutation",
-      "internal",
-      { name: string; grants: string[]; description?: string | undefined },
-      null
-    >;
-    removeRole: FunctionReference<"mutation", "internal", { name: string }, boolean>;
     assign: FunctionReference<
       "mutation",
       "internal",
-      { subjectRef: string; role: string; scopeRef?: string | undefined },
+      { role: string; scopeRef?: string | undefined; subjectRef: string },
+      boolean
+    >;
+    defineRole: FunctionReference<
+      "mutation",
+      "internal",
+      { description?: string | undefined; grants: string[]; name: string },
+      null
+    >;
+    removeRole: FunctionReference<
+      "mutation",
+      "internal",
+      { name: string },
       boolean
     >;
     revoke: FunctionReference<
       "mutation",
       "internal",
-      { subjectRef: string; role: string; scopeRef?: string | undefined },
+      { role: string; scopeRef?: string | undefined; subjectRef: string },
       boolean
     >;
   };
@@ -46,20 +56,8 @@ export interface PermissionsComponent {
     check: FunctionReference<
       "query",
       "internal",
-      { subjectRef: string; action: string; scopeRef?: string | undefined },
+      { action: string; scopeRef?: string | undefined; subjectRef: string },
       boolean
-    >;
-    rolesFor: FunctionReference<
-      "query",
-      "internal",
-      { subjectRef: string; scopeRef?: string | undefined },
-      string[]
-    >;
-    permissionsFor: FunctionReference<
-      "query",
-      "internal",
-      { subjectRef: string; scopeRef?: string | undefined },
-      string[]
     >;
     listRoles: FunctionReference<
       "query",
@@ -67,17 +65,33 @@ export interface PermissionsComponent {
       Record<string, never>,
       RoleDoc[]
     >;
+    permissionsFor: FunctionReference<
+      "query",
+      "internal",
+      { scopeRef?: string | undefined; subjectRef: string },
+      string[]
+    >;
+    rolesFor: FunctionReference<
+      "query",
+      "internal",
+      { scopeRef?: string | undefined; subjectRef: string },
+      string[]
+    >;
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- interface vs type alias is part of the emitted .d.ts, which stays identical
 interface RunQueryCtx {
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- the type parameter name is emitted into the published .d.ts; renaming waits for the next major
   runQuery<Q extends FunctionReference<"query", "internal">>(
     reference: Q,
     args: FunctionArgs<Q>,
   ): Promise<FunctionReturnType<Q>>;
 }
 
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- interface vs type alias is part of the emitted .d.ts, which stays identical
 interface RunMutationCtx {
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- the type parameter name is emitted into the published .d.ts; renaming waits for the next major
   runMutation<M extends FunctionReference<"mutation", "internal">>(
     reference: M,
     args: FunctionArgs<M>,
@@ -85,11 +99,12 @@ interface RunMutationCtx {
 }
 
 /** Structured payload thrown by `Permissions.require` on an authorization failure. */
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
 export interface PermissionDenied {
-  code: "FORBIDDEN";
-  subjectRef: string;
   action: string;
+  code: "FORBIDDEN";
   scopeRef?: string | undefined;
+  subjectRef: string;
 }
 
 /**
@@ -113,6 +128,7 @@ export class Permissions<
   /** @param component The mounted component reference, `components.permissions`. */
   constructor(private readonly component: PermissionsComponent) {}
 
+  // eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
   /**
    * Create or update a role definition (upsert by name). An update replaces the
    * grants and description; an unchanged role writes nothing.
@@ -131,14 +147,14 @@ export class Permissions<
   defineRole(
     ctx: RunMutationCtx,
     role: {
-      name: TRole;
-      grants: readonly (TAction | string)[];
       description?: string | undefined;
+      grants: readonly (string | TAction)[];
+      name: TRole;
     },
   ): Promise<null> {
     return ctx.runMutation(this.component.mutations.defineRole, {
-      name: role.name,
       grants: [...role.grants],
+      name: role.name,
       ...(role.description === undefined
         ? {}
         : { description: role.description }),
@@ -161,18 +177,19 @@ export class Permissions<
    */
   assign(
     ctx: RunMutationCtx,
-    args: { subjectRef: string; role: TRole; scopeRef?: string | undefined },
+    args: { role: TRole; scopeRef?: string | undefined; subjectRef: string },
   ): Promise<boolean> {
     return ctx.runMutation(this.component.mutations.assign, args);
   }
 
+  // eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
   /**
    * Remove the assignment that matches subject, role, and scope exactly. Resolves
    * true if one was removed. Never validates its arguments.
    */
   revoke(
     ctx: RunMutationCtx,
-    args: { subjectRef: string; role: TRole; scopeRef?: string | undefined },
+    args: { role: TRole; scopeRef?: string | undefined; subjectRef: string },
   ): Promise<boolean> {
     return ctx.runMutation(this.component.mutations.revoke, args);
   }
@@ -183,7 +200,11 @@ export class Permissions<
    */
   check(
     ctx: RunQueryCtx,
-    args: { subjectRef: string; action: TAction; scopeRef?: string | undefined },
+    args: {
+      action: TAction;
+      scopeRef?: string | undefined;
+      subjectRef: string;
+    },
   ): Promise<boolean> {
     return ctx.runQuery(this.component.queries.check, args);
   }
@@ -194,7 +215,11 @@ export class Permissions<
    */
   async require(
     ctx: RunQueryCtx,
-    args: { subjectRef: string; action: TAction; scopeRef?: string | undefined },
+    args: {
+      action: TAction;
+      scopeRef?: string | undefined;
+      subjectRef: string;
+    },
   ): Promise<void> {
     const allowed = await this.check(ctx, args);
     if (!allowed) {
@@ -204,6 +229,7 @@ export class Permissions<
       throw new ConvexError({
         code: "FORBIDDEN",
         subjectRef: args.subjectRef,
+        // eslint-disable-next-line perfectionist/sort-objects -- ConvexError serializes this object into error.message, so key order is visible to callers
         action: args.action,
         scopeRef: args.scopeRef,
       });
@@ -213,7 +239,7 @@ export class Permissions<
   /** Role names the subject holds in the optional scope (sorted). */
   rolesFor(
     ctx: RunQueryCtx,
-    args: { subjectRef: string; scopeRef?: string | undefined },
+    args: { scopeRef?: string | undefined; subjectRef: string },
   ): Promise<string[]> {
     return ctx.runQuery(this.component.queries.rolesFor, args);
   }
@@ -221,7 +247,7 @@ export class Permissions<
   /** Distinct grants the subject has in the optional scope (sorted). */
   permissionsFor(
     ctx: RunQueryCtx,
-    args: { subjectRef: string; scopeRef?: string | undefined },
+    args: { scopeRef?: string | undefined; subjectRef: string },
   ): Promise<string[]> {
     return ctx.runQuery(this.component.queries.permissionsFor, args);
   }
@@ -232,4 +258,5 @@ export class Permissions<
   }
 }
 
+// eslint-disable-next-line unicorn/prefer-export-from -- the re-export form is emitted into the published .d.ts; changing it waits for the next major
 export type { RoleDoc };

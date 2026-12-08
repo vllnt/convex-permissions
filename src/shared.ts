@@ -14,6 +14,7 @@ export type ScopeRef = string;
 /** Role names, subject refs, and scope refs must match this token shape (1..128 chars). */
 const TOKEN_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
 
+// eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
 /**
  * Validate an opaque token (role name / subject ref) at the component boundary.
  * Throws on invalid input so callers fail fast and loud.
@@ -41,6 +42,18 @@ const MAX_GRANTS_PER_ROLE = 256;
 const MAX_GRANT_LENGTH = 256;
 const MAX_DESCRIPTION_LENGTH = 1024;
 
+/** Count each stored grant over the length limit, which an update may keep. */
+function longGrantCounts(storedGrants: readonly string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  storedGrants.forEach((grant) => {
+    if (grant.length > MAX_GRANT_LENGTH) {
+      counts.set(grant, (counts.get(grant) ?? 0) + 1);
+    }
+  });
+  return counts;
+}
+
+// eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
 /**
  * Enforce the role size limits on a `defineRole` input. A role stored before
  * the limits may exceed them and stays updatable as long as its grant count and
@@ -52,19 +65,14 @@ const MAX_DESCRIPTION_LENGTH = 1024;
 export function assertRoleLimits(
   grants: readonly string[],
   description: string | undefined,
-  stored: { grants: readonly string[]; description?: string } | null,
+  stored: null | { description?: string; grants: readonly string[] },
 ): void {
   const storedGrants = stored?.grants ?? [];
   if (grants.length > Math.max(MAX_GRANTS_PER_ROLE, storedGrants.length)) {
     throw new Error("a role may have at most 256 grants");
   }
-  const keptLongGrants = new Map<string, number>();
-  for (const grant of storedGrants) {
-    if (grant.length > MAX_GRANT_LENGTH) {
-      keptLongGrants.set(grant, (keptLongGrants.get(grant) ?? 0) + 1);
-    }
-  }
-  for (const grant of grants) {
+  const keptLongGrants = longGrantCounts(storedGrants);
+  grants.forEach((grant) => {
     if (grant.length > MAX_GRANT_LENGTH) {
       const left = keptLongGrants.get(grant) ?? 0;
       if (left === 0) {
@@ -72,20 +80,25 @@ export function assertRoleLimits(
       }
       keptLongGrants.set(grant, left - 1);
     }
-  }
+  });
   const storedDescriptionLength = stored?.description?.length ?? 0;
   if (
     description !== undefined &&
-    description.length > Math.max(MAX_DESCRIPTION_LENGTH, storedDescriptionLength)
+    description.length >
+      Math.max(MAX_DESCRIPTION_LENGTH, storedDescriptionLength)
   ) {
     throw new Error("description must be at most 1024 characters");
   }
 }
 
-export function sameGrants(a: readonly string[], b: readonly string[]): boolean {
+export function sameGrants(
+  a: readonly string[],
+  b: readonly string[],
+): boolean {
   return a.length === b.length && a.every((grant, index) => grant === b[index]);
 }
 
+// eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
 /**
  * Does a single stored grant authorize an action? An empty action is never
  * authorized (default-deny), not even by `"*"`.
@@ -107,12 +120,11 @@ export function grantMatchesAction(grant: string, action: string): boolean {
   return false;
 }
 
+// eslint-disable-next-line write-good-comments/write-good-comments -- this TSDoc ships in the published .d.ts, which this change keeps identical; rewording waits for the next major
 /** Does any grant in the set authorize the action? */
-export function anyGrantMatches(grants: readonly string[], action: string): boolean {
-  for (const grant of grants) {
-    if (grantMatchesAction(grant, action)) {
-      return true;
-    }
-  }
-  return false;
+export function anyGrantMatches(
+  grants: readonly string[],
+  action: string,
+): boolean {
+  return grants.some((grant) => grantMatchesAction(grant, action));
 }
