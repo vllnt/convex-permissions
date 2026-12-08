@@ -3,8 +3,7 @@ import { v } from "convex/values";
 import { anyGrantMatches } from "../shared.js";
 
 import { query, type QueryCtx } from "./_generated/server.js";
-// eslint-disable-next-line unicorn/prevent-abbreviations -- published name; renaming it would break importers, so it waits for the next major
-import { roleDoc } from "./validators.js";
+import { roleDocument } from "./validators.js";
 
 /** Role names assigned to a subject that apply in the given scope. */
 async function applicableRoleNames(
@@ -63,11 +62,9 @@ async function grantsForRoleNames(
 /** Is the subject authorized to perform the action (in the optional scope)? */
 export const check = query({
   args: {
-    /* eslint-disable perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; a one-line disable cannot hold this order because perfectionist pins disabled members */
-    subjectRef: v.string(),
     action: v.string(),
     scopeRef: v.optional(v.string()),
-    /* eslint-enable perfectionist/sort-objects */
+    subjectRef: v.string(),
   },
   handler: async (ctx, args) => {
     const roleNames = await applicableRoleNames(
@@ -86,8 +83,7 @@ export const check = query({
 
 /** Role names a subject holds in the optional scope (sorted). */
 export const rolesFor = query({
-  // eslint-disable-next-line perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-  args: { subjectRef: v.string(), scopeRef: v.optional(v.string()) },
+  args: { scopeRef: v.optional(v.string()), subjectRef: v.string() },
   handler: async (ctx, args) => {
     const names = await applicableRoleNames(
       ctx,
@@ -101,8 +97,7 @@ export const rolesFor = query({
 
 /** Distinct grants a subject has in the optional scope (sorted). */
 export const permissionsFor = query({
-  // eslint-disable-next-line perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-  args: { subjectRef: v.string(), scopeRef: v.optional(v.string()) },
+  args: { scopeRef: v.optional(v.string()), subjectRef: v.string() },
   handler: async (ctx, args) => {
     const names = await applicableRoleNames(
       ctx,
@@ -121,5 +116,5 @@ export const listRoles = query({
   handler: async (ctx) => {
     return await ctx.db.query("roles").collect();
   },
-  returns: v.array(roleDoc),
+  returns: v.array(roleDocument),
 });

@@ -27,11 +27,16 @@ import type { RoleDoc } from "./types.js";
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
 export interface PermissionsComponent {
   mutations: {
+    assign: FunctionReference<
+      "mutation",
+      "internal",
+      { role: string; scopeRef?: string | undefined; subjectRef: string },
+      boolean
+    >;
     defineRole: FunctionReference<
       "mutation",
       "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { name: string; grants: string[]; description?: string | undefined },
+      { description?: string | undefined; grants: string[]; name: string },
       null
     >;
     removeRole: FunctionReference<
@@ -40,19 +45,10 @@ export interface PermissionsComponent {
       { name: string },
       boolean
     >;
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    assign: FunctionReference<
-      "mutation",
-      "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { subjectRef: string; role: string; scopeRef?: string | undefined },
-      boolean
-    >;
     revoke: FunctionReference<
       "mutation",
       "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { subjectRef: string; role: string; scopeRef?: string | undefined },
+      { role: string; scopeRef?: string | undefined; subjectRef: string },
       boolean
     >;
   };
@@ -60,36 +56,31 @@ export interface PermissionsComponent {
     check: FunctionReference<
       "query",
       "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { subjectRef: string; action: string; scopeRef?: string | undefined },
+      { action: string; scopeRef?: string | undefined; subjectRef: string },
       boolean
     >;
-    rolesFor: FunctionReference<
-      "query",
-      "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { subjectRef: string; scopeRef?: string | undefined },
-      string[]
-    >;
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    permissionsFor: FunctionReference<
-      "query",
-      "internal",
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      { subjectRef: string; scopeRef?: string | undefined },
-      string[]
-    >;
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
     listRoles: FunctionReference<
       "query",
       "internal",
       Record<string, never>,
       RoleDoc[]
     >;
+    permissionsFor: FunctionReference<
+      "query",
+      "internal",
+      { scopeRef?: string | undefined; subjectRef: string },
+      string[]
+    >;
+    rolesFor: FunctionReference<
+      "query",
+      "internal",
+      { scopeRef?: string | undefined; subjectRef: string },
+      string[]
+    >;
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- interface vs type alias is part of the emitted .d.ts, which stays identical
 interface RunQueryCtx {
   // eslint-disable-next-line @typescript-eslint/naming-convention -- the type parameter name is emitted into the published .d.ts; renaming waits for the next major
   runQuery<Q extends FunctionReference<"query", "internal">>(
@@ -98,7 +89,7 @@ interface RunQueryCtx {
   ): Promise<FunctionReturnType<Q>>;
 }
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- interface vs type alias is part of the emitted .d.ts, which stays identical
 interface RunMutationCtx {
   // eslint-disable-next-line @typescript-eslint/naming-convention -- the type parameter name is emitted into the published .d.ts; renaming waits for the next major
   runMutation<M extends FunctionReference<"mutation", "internal">>(
@@ -110,11 +101,10 @@ interface RunMutationCtx {
 /** Structured payload thrown by `Permissions.require` on an authorization failure. */
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- the interface is emitted into the published .d.ts; a type alias would drop declaration merging for consumers
 export interface PermissionDenied {
-  code: "FORBIDDEN";
-  subjectRef: string;
-  // eslint-disable-next-line perfectionist/sort-interfaces -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
   action: string;
+  code: "FORBIDDEN";
   scopeRef?: string | undefined;
+  subjectRef: string;
 }
 
 /**
@@ -157,11 +147,9 @@ export class Permissions<
   defineRole(
     ctx: RunMutationCtx,
     role: {
-      name: TRole;
-      // eslint-disable-next-line perfectionist/sort-object-types, perfectionist/sort-union-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-      grants: readonly (TAction | string)[];
-      // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
       description?: string | undefined;
+      grants: readonly (string | TAction)[];
+      name: TRole;
     },
   ): Promise<null> {
     return ctx.runMutation(this.component.mutations.defineRole, {
@@ -189,8 +177,7 @@ export class Permissions<
    */
   assign(
     ctx: RunMutationCtx,
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    args: { subjectRef: string; role: TRole; scopeRef?: string | undefined },
+    args: { role: TRole; scopeRef?: string | undefined; subjectRef: string },
   ): Promise<boolean> {
     return ctx.runMutation(this.component.mutations.assign, args);
   }
@@ -202,8 +189,7 @@ export class Permissions<
    */
   revoke(
     ctx: RunMutationCtx,
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    args: { subjectRef: string; role: TRole; scopeRef?: string | undefined },
+    args: { role: TRole; scopeRef?: string | undefined; subjectRef: string },
   ): Promise<boolean> {
     return ctx.runMutation(this.component.mutations.revoke, args);
   }
@@ -215,11 +201,9 @@ export class Permissions<
   check(
     ctx: RunQueryCtx,
     args: {
-      /* eslint-disable perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; a one-line disable cannot hold this order because perfectionist pins disabled members */
-      subjectRef: string;
       action: TAction;
       scopeRef?: string | undefined;
-      /* eslint-enable perfectionist/sort-object-types */
+      subjectRef: string;
     },
   ): Promise<boolean> {
     return ctx.runQuery(this.component.queries.check, args);
@@ -232,11 +216,9 @@ export class Permissions<
   async require(
     ctx: RunQueryCtx,
     args: {
-      /* eslint-disable perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; a one-line disable cannot hold this order because perfectionist pins disabled members */
-      subjectRef: string;
       action: TAction;
       scopeRef?: string | undefined;
-      /* eslint-enable perfectionist/sort-object-types */
+      subjectRef: string;
     },
   ): Promise<void> {
     const allowed = await this.check(ctx, args);
@@ -257,8 +239,7 @@ export class Permissions<
   /** Role names the subject holds in the optional scope (sorted). */
   rolesFor(
     ctx: RunQueryCtx,
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    args: { subjectRef: string; scopeRef?: string | undefined },
+    args: { scopeRef?: string | undefined; subjectRef: string },
   ): Promise<string[]> {
     return ctx.runQuery(this.component.queries.rolesFor, args);
   }
@@ -266,8 +247,7 @@ export class Permissions<
   /** Distinct grants the subject has in the optional scope (sorted). */
   permissionsFor(
     ctx: RunQueryCtx,
-    // eslint-disable-next-line perfectionist/sort-object-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    args: { subjectRef: string; scopeRef?: string | undefined },
+    args: { scopeRef?: string | undefined; subjectRef: string },
   ): Promise<string[]> {
     return ctx.runQuery(this.component.queries.permissionsFor, args);
   }

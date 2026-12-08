@@ -65,8 +65,7 @@ function longGrantCounts(storedGrants: readonly string[]): Map<string, number> {
 export function assertRoleLimits(
   grants: readonly string[],
   description: string | undefined,
-  // eslint-disable-next-line perfectionist/sort-object-types, perfectionist/sort-union-types -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-  stored: { grants: readonly string[]; description?: string } | null,
+  stored: null | { description?: string; grants: readonly string[] },
 ): void {
   const storedGrants = stored?.grants ?? [];
   if (grants.length > Math.max(MAX_GRANTS_PER_ROLE, storedGrants.length)) {

@@ -12,11 +12,9 @@ import { mutation } from "./_generated/server.js";
 /** Create or update a role definition (upsert by name). Idempotent. */
 export const defineRole = mutation({
   args: {
-    name: v.string(),
-    // eslint-disable-next-line perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
-    grants: v.array(v.string()),
-    // eslint-disable-next-line perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; reordering waits for the next major
     description: v.optional(v.string()),
+    grants: v.array(v.string()),
+    name: v.string(),
   },
   handler: async (ctx, args) => {
     assertToken("role name", args.name);
@@ -70,11 +68,9 @@ export const removeRole = mutation({
 /** Assign a role to a subject, optionally scoped. Returns true if newly created. */
 export const assign = mutation({
   args: {
-    /* eslint-disable perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; a one-line disable cannot hold this order because perfectionist pins disabled members */
-    subjectRef: v.string(),
     role: v.string(),
     scopeRef: v.optional(v.string()),
-    /* eslint-enable perfectionist/sort-objects */
+    subjectRef: v.string(),
   },
   handler: async (ctx, args) => {
     assertToken("subjectRef", args.subjectRef);
@@ -113,11 +109,9 @@ export const assign = mutation({
  */
 export const revoke = mutation({
   args: {
-    /* eslint-disable perfectionist/sort-objects -- member order is emitted into the published .d.ts, which this change keeps identical; a one-line disable cannot hold this order because perfectionist pins disabled members */
-    subjectRef: v.string(),
     role: v.string(),
     scopeRef: v.optional(v.string()),
-    /* eslint-enable perfectionist/sort-objects */
+    subjectRef: v.string(),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
